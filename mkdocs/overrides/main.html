@@ -1,10 +1,16 @@
 {#-
   The Ynput bar above the header, as on AYONpedia. It scrolls away; the header
   below it stays at the top.
+
+  Prototype (AYONpedia's new navigation): on wide screens the header is
+  AYONpedia's top bar and tab row (partials/header.html), the Ynput bar's links
+  move into the top bar, and the rail (partials/ayon-rail.html) sits on the
+  left, so an API site reads as part of AYONpedia.
 -#}
 {% extends "base.html" %}
 
 {% block header %}
   {% include "partials/ynput-bar.html" %}
   {{ super() }}
+  {% include "partials/ayon-rail.html" %}
 {% endblock %}
