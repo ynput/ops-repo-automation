@@ -1,0 +1,37 @@
+{#-
+  Material for MkDocs 9.x partials/toc.html with one change, as on AYONpedia
+  (ayon-documentation, src/theme/DocItem/TOC/tocWithTitle.js): when the page
+  has sections, the list starts with the page title, linked to the top of the
+  page, so the text before the first section has an entry too. A page without
+  sections still has no table of contents. Keep in sync with Material when
+  updating it.
+-#}
+{% set title = lang.t("toc") %}
+{% if config.mdx_configs.toc and config.mdx_configs.toc.title %}
+  {% set title = config.mdx_configs.toc.title %}
+{% endif %}
+<nav class="md-nav md-nav--secondary" aria-label="{{ title | e }}">
+  {% set toc = page.toc %}
+  {% set first = toc | first %}
+  {% set page_title = page.title %}
+  {% if first and first.level == 1 %}
+    {% set toc = first.children %}
+    {% set page_title = first.title %}
+  {% endif %}
+  {% if toc %}
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      {{ title }}
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      <li class="md-nav__item ayon-toc__title">
+        <a href="#" class="md-nav__link">
+          <span class="md-ellipsis">{{ page_title | striptags }}</span>
+        </a>
+      </li>
+      {% for toc_item in toc %}
+        {% include "partials/toc-item.html" %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</nav>

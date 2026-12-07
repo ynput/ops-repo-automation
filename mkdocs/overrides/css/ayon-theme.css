@@ -1052,6 +1052,8 @@ html,
         --ayon-topbar-height: 48px;
         --ayon-tabrow-height: 46px;
         --ayon-page-left: calc(var(--ayon-rail-width) + 12px);
+        /* where the top bar's links end (partials/header.html), measured */
+        --ayon-topbar-end: 610px;
     }
     body {
         background-color: var(--ayon-surface-low);
@@ -1079,6 +1081,9 @@ html,
         background-color: var(--ayon-background);
         border-top-left-radius: 12px;
         border-bottom: 1px solid var(--ayon-outline-variant);
+        /* the panel's left edge, a line from the tab row down the page */
+        border-left: 1px solid var(--ayon-outline-variant);
+        border-top: 1px solid var(--ayon-outline-variant);
     }
     .md-sidebar {
         top: calc(var(--ayon-topbar-height) + var(--ayon-tabrow-height));
@@ -1132,7 +1137,12 @@ html,
     .md-header .md-header__button.md-logo {
         position: absolute;
         top: calc(-1 * var(--ayon-topbar-height));
-        left: calc(50% - var(--ayon-page-left) / 2);
+        /* on a narrow window, just after the top bar's links (--ayon-topbar-end:
+           where they end; 55px: half the logo) so it never covers them */
+        left: max(
+            calc(50% - var(--ayon-page-left) / 2),
+            calc(var(--ayon-topbar-end) + 16px + 55px - var(--ayon-page-left))
+        );
         transform: translateX(-50%);
         height: var(--ayon-topbar-height);
         display: flex;
@@ -1174,6 +1184,41 @@ html,
         font-size: 20px;
     }
 
+    /* the page list as a card inside the panel, like the lists of the AYON web
+       app's pages (Projects on Home): inset from the panel's edges, rounded, a
+       step darker than the panel; no line beside it */
+    .md-main__inner {
+        background: none;
+    }
+    .md-sidebar--primary .md-sidebar__scrollwrap {
+        margin: 8px 0 8px 8px;
+        border-radius: 8px;
+        background-color: var(--ayon-surface-low);
+    }
+
+    /* the page and its table of contents as two more cards, like the settings
+       area and the Changes column of the AYON web app: the panel shows as 8px
+       gaps round and between them */
+    .md-content {
+        margin: 8px;
+        border-radius: 8px;
+        background-color: var(--ayon-surface-low);
+    }
+    .md-sidebar--secondary {
+        padding: 0;
+    }
+    .md-sidebar--secondary .md-sidebar__scrollwrap {
+        margin: 8px 8px 8px 0;
+        border-radius: 8px;
+        background-color: var(--ayon-surface-low);
+    }
+    .md-sidebar--secondary .md-sidebar__inner {
+        padding: 8px;
+    }
+    [dir] .md-nav--secondary > .md-nav__list {
+        border-left: none;
+    }
+
     /* the page continues the panel under the tab row */
     .md-main,
     .md-footer {
@@ -1181,6 +1226,7 @@ html,
     }
     .md-main {
         background-color: var(--ayon-background);
+        border-left: 1px solid var(--ayon-outline-variant);
     }
 
     /* the rail: AYONpedia's places (src/components/NavRail there) */
@@ -1238,11 +1284,5 @@ html,
         line-height: 14px;
         font-weight: 500;
         letter-spacing: -0.01em;
-    }
-}
-/* the links would run into the centred logo on smaller windows */
-@media screen and (min-width: 76.25em) and (max-width: 1399px) {
-    .ayon-topbar__link {
-        display: none;
     }
 }
