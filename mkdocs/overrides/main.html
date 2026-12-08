@@ -1,8 +1,16 @@
 {#-
   The Ynput bar above the header, as on AYONpedia. It scrolls away; the header
-  below it stays at the top.
+  below it stays at the top. The head links the page's Markdown copy.
 -#}
 {% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {%- if page and page.url is not none %}
+    {%- set md = page.url ~ "index.md" if page.url == "" or page.url.endswith("/") else page.url | replace(".html", ".md") %}
+    <link rel="alternate" type="text/markdown" href="{{ base_url }}/{{ md }}">
+  {%- endif %}
+{% endblock %}
 
 {% block header %}
   {% include "partials/ynput-bar.html" %}

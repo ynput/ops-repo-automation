@@ -15,6 +15,9 @@
 # and partials/, styled after AYONpedia) come from `overrides/`; a file with
 # the same path in the repository's `docs/` folder takes precedence.
 #
+# For AI agents, like AYONpedia, each site gets llms.txt, llms-full.txt and a
+# Markdown copy of every page (the llmstxt plugin below).
+#
 # Options a repository can set in its `mkdocs.yml`; `hooks.py` handles them:
 #
 #   extra:
@@ -107,6 +110,20 @@ plugins:
             - client/*
             - server/*
             - services/*
+  # llms.txt, llms-full.txt and a Markdown copy of every page for AI agents, as AYONpedia has them.
+  # The links need site_url, which hooks.py sets to https://docs.ayon.dev/<site_name>/latest/ when a
+  # repository doesn't set it.
+  - llmstxt:
+      markdown_description: >-
+        The API reference of an AYON repository, generated from its code. What the addon does and how
+        to set it up is in AYONpedia, the AYON reference: https://docs.ayon.dev/llms.txt
+      full_output: llms-full.txt
+      # the Markdown copies leave out the source code of each object (llmstxt_preprocess.py)
+      preprocess: .docs-setup/mkdocs/llmstxt_preprocess.py
+      # hooks.py adds a "Pages" section first, with the pages of the repository's nav
+      sections:
+        API reference:
+          - "autoapi/*"
   - minify:
       minify_html: true
       minify_js: true
