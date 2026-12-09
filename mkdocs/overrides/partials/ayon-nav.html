@@ -1,0 +1,21 @@
+{#-
+  Prototype: the rail of AYONpedia (ynput/ayon-documentation,
+  src/components/NavRail), so an API site reads as part of AYONpedia. Keep the
+  items in sync with it.
+
+  `home` is AYONpedia's address (`extra.homepage` in base.yml; a local test can
+  point it at a local AYONpedia). The API sites are reached from AYONpedia's
+  API > Addons page; they list no other addons themselves.
+
+  Imported with `{% import "partials/ayon-nav.html" as ayon with context %}`;
+  it sets:
+    - ayon_home:      AYONpedia's address, ending in a slash
+    - ayon_rail:      the rail items (label, Material Symbols icon, path, active)
+-#}
+{% set ayon_home = config.extra.homepage | d("https://docs.ayon.dev/", true) %}
+{% set ayon_home = ayon_home if ayon_home.endswith("/") else ayon_home ~ "/" %}
+{% set ayon_rail = [
+  ("AYONpedia", "book_2", "", false),
+  ("Dev Portal", "code", "docs/developer", false),
+  ("API", "api", "api/addons", true),
+] %}

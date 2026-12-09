@@ -1,0 +1,14 @@
+{#-
+  Prototype: AYONpedia's rail (the sidebar of the AYON web app's new
+  navigation), on wide screens: a rounded sheet on the left under the top bar,
+  with AYONpedia's places; API is the active one. The items lead to AYONpedia.
+-#}
+{% import "partials/ayon-nav.html" as ayon with context %}
+<nav class="ayon-rail" aria-label="Docs sites">
+  {% for label, icon, path, active in ayon.ayon_rail %}
+    <a class="ayon-rail__item{% if active %} ayon-rail__item--active{% endif %}" href="{{ ayon.ayon_home }}{{ path }}" title="{{ label }}"{% if active %} aria-current="page"{% endif %}>
+      <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+      <span class="ayon-rail__label">{{ label }}</span>
+    </a>
+  {% endfor %}
+</nav>
