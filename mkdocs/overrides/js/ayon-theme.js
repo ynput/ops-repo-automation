@@ -1,6 +1,7 @@
 /*
  * Header behaviour of the AYON theme, like AYONpedia:
- *   - the theme picker menu (partials/palette.html): open, close, mark the choice;
+ *   - the theme picker menus (partials/palette.html, and the drawer's in
+ *     partials/nav.html): open, close, mark the choice;
  *   - Ctrl+K (Cmd+K on macOS) focuses the search box, with the keys shown in it.
  */
 (function () {
@@ -34,33 +35,50 @@
         };
     }
 
-    const picker = document.querySelector(".ayon-theme__picker");
-    if (picker) {
-        const inputs = Array.from(picker.querySelectorAll("input[name=__palette]"));
-        const buttons = Array.from(picker.querySelectorAll(".ayon-theme__button"));
-        const menu = picker.querySelector(".ayon-theme__menu");
-
+    // The pickers: the header's (with the palette inputs) and the drawer's
+    // (partials/nav.html), whose menu entries are labels of the same inputs
+    const inputs = Array.from(document.querySelectorAll("input[name=__palette]"));
+    if (inputs.length) {
         // Material applies the stored choice but doesn't check its input
         const stored = __md_get("__palette");
         const index = stored && inputs[stored.index] ? stored.index : 0;
         inputs[index].checked = true;
 
-        const setOpen = (open) => {
-            menu.hidden = !open;
-            buttons.forEach((button) => button.setAttribute("aria-expanded", String(open)));
+        // the drawer's button shows the icon of the choice, and its menu marks it
+        const drawer = document.querySelector(".ayon-theme__picker--drawer");
+        const showChoice = () => {
+            if (!drawer) return;
+            const chosen = inputs.findIndex((input) => input.checked);
+            drawer.querySelectorAll(".ayon-theme__option").forEach((option) => {
+                const on = option.htmlFor === `__palette_${chosen}`;
+                option.classList.toggle("ayon-theme__option--chosen", on);
+                if (on) {
+                    drawer.querySelector(".ayon-theme__button .material-symbols-outlined").textContent =
+                        option.dataset.icon;
+                }
+            });
         };
+        showChoice();
 
-        buttons.forEach((button) => button.addEventListener("click", () => setOpen(menu.hidden)));
-        inputs.forEach((input) => input.addEventListener("change", () => setOpen(false)));
-
-        // Material's palette form cycles the theme on Enter; the menu handles it instead
-        picker.addEventListener("keydown", (event) => {
-            if (event.key === "Enter") event.stopPropagation();
-            if (event.key === "Escape") setOpen(false);
+        document.querySelectorAll(".ayon-theme__picker").forEach((picker) => {
+            const buttons = Array.from(picker.querySelectorAll(".ayon-theme__button"));
+            const menu = picker.querySelector(".ayon-theme__menu");
+            const setOpen = (open) => {
+                menu.hidden = !open;
+                buttons.forEach((button) => button.setAttribute("aria-expanded", String(open)));
+            };
+            buttons.forEach((button) => button.addEventListener("click", () => setOpen(menu.hidden)));
+            inputs.forEach((input) => input.addEventListener("change", () => setOpen(false)));
+            // Material's palette form cycles the theme on Enter; the menu handles it instead
+            picker.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") event.stopPropagation();
+                if (event.key === "Escape") setOpen(false);
+            });
+            document.addEventListener("click", (event) => {
+                if (!picker.contains(event.target)) setOpen(false);
+            });
         });
-        document.addEventListener("click", (event) => {
-            if (!picker.contains(event.target)) setOpen(false);
-        });
+        inputs.forEach((input) => input.addEventListener("change", showChoice));
     }
 
     const form = document.querySelector(".md-search__form");
