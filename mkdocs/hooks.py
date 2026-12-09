@@ -81,12 +81,42 @@ def remove_pycache_dirs() -> None:
             rmtree(Path(dirpath, "__pycache__"))
 
 
+def _nav_pages(nav: list) -> list[str]:
+    """The Markdown files of a nav, in order (links and generated entries skipped)."""
+    pages: list[str] = []
+    for item in nav:
+        value = next(iter(item.values())) if isinstance(item, dict) else item
+        if isinstance(value, list):
+            pages.extend(_nav_pages(value))
+        elif isinstance(value, str) and value.endswith(".md") and "://" not in value:
+            pages.append(value)
+    return pages
+
+
 # mkdocs hooks ----------------------------------------------------------------
 
 
 # Run before the plugins read their options.
 @event_priority(100)
 def on_config(config: MkDocsConfig) -> MkDocsConfig:
+    if not config.site_url:
+        # The llmstxt plugin needs it for the links in llms.txt and the
+        # Markdown copies. The sites are published at docs.ayon.dev/<repo>/
+        # with mike, `latest` being the default version.
+        config.site_url = f"https://docs.ayon.dev/{config.site_name}/latest/"
+        log.info("site_url set to %s", config.site_url)
+
+    # llms.txt lists the written pages of the nav first, in nav order, then
+    # the generated API reference (the section in base.yml).
+    if "llmstxt" in config.plugins:
+        pages = _nav_pages(config.nav or [])
+        if pages:
+            sections = config.plugins["llmstxt"].config.sections
+            others = dict(sections)
+            sections.clear()
+            sections["Pages"] = pages
+            sections.update(others)
+
     if config.extra.get("private", False):
         # Drop the repository link even if `repo_url` was set by mistake.
         config.repo_url = None
