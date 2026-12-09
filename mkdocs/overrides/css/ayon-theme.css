@@ -1314,13 +1314,18 @@ html,
    top bar (partials/ayon-rail.html); the page a panel in the background colour,
    with the tab row at its top: an arrow back to AYONpedia's list of addons,
    this site's name as the one tab, its version next to it, and the repository
-   at the end. From 76.25em, where Material shows the page list;
+   at the end. From 62.3125em (997px, as AYONpedia), where the page list shows;
    below, the Ynput bar and the header are as before. */
 .ayon-rail,
 .ayon-back {
     display: none;
 }
-@media screen and (min-width: 76.25em) {
+/* the wrapper around search and the theme picker only places them on wide screens;
+   below that, the header lays them out as without it */
+.ayon-header__end {
+    display: contents;
+}
+@media screen and (min-width: 62.3125em) {
     :root {
         --ayon-rail-width: 72px;
         --ayon-topbar-height: 48px;
@@ -1524,43 +1529,71 @@ html,
         background-color: var(--ayon-background);
         overflow: hidden;
     }
-    .ayon-rail__item {
-        width: calc(var(--ayon-rail-width) - 8px);
-        min-height: 52px;
-        padding: 6px 1px 5px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        border-radius: var(--ayon-radius-large);
-        color: var(--ayon-on-surface-variant);
-    }
-    .ayon-rail__item:hover {
-        background-color: color-mix(in srgb, var(--ayon-on-surface) 8%, transparent);
-        color: var(--ayon-on-surface);
-    }
-    .ayon-rail__item--active,
-    .ayon-rail__item--active:hover {
-        background-color: var(--ayon-surface-highest);
-        color: var(--ayon-on-surface);
-    }
-    .ayon-rail__item .material-symbols-outlined {
-        font-size: 22px;
-        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
-    }
-    .ayon-rail__item--active .material-symbols-outlined {
-        color: var(--ayon-primary);
-        font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
-    }
-    .ayon-rail__label {
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: 11px;
-        line-height: 14px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
+}
+/* the rail's items: in the rail on wide screens, in a row at the top of the drawer on narrow
+   ones */
+.ayon-rail__item {
+    width: calc(var(--ayon-rail-width) - 8px);
+    min-height: 52px;
+    padding: 6px 1px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: var(--ayon-radius-large);
+    color: var(--ayon-on-surface-variant);
+}
+.ayon-rail__item:hover {
+    background-color: color-mix(in srgb, var(--ayon-on-surface) 8%, transparent);
+    color: var(--ayon-on-surface);
+}
+.ayon-rail__item--active,
+.ayon-rail__item--active:hover {
+    background-color: var(--ayon-surface-highest);
+    color: var(--ayon-on-surface);
+}
+.ayon-rail__item .material-symbols-outlined {
+    font-size: 22px;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+.ayon-rail__item--active .material-symbols-outlined {
+    color: var(--ayon-primary);
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+.ayon-rail__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+/* narrow screens: the rail is hidden, so its places are a row in the drawer, under its theme
+   and close buttons (partials/nav.html) */
+.ayon-drawer-rail {
+    display: flex;
+    gap: 4px;
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid var(--ayon-outline-variant);
+}
+.ayon-drawer-rail .ayon-rail__item {
+    flex: 1;
+    width: auto;
+}
+/* the row is 65px high: a section's panel starts under it too (#50 starts it under the top
+   row, at 60px) */
+@media screen and (max-width: 62.296875em) {
+    .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav {
+        top: 125px;
+        height: calc(100% - 125px);
     }
 }
+@media screen and (min-width: 62.3125em) {
+    .ayon-drawer-rail {
+        display: none;
+    }
+}
+

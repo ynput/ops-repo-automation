@@ -38,6 +38,16 @@
       <svg viewBox="0 0 15 15" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2"><path d="M.75.75l13.5 13.5M14.25.75L.75 14.25"/></g></svg>
     </label>
   </div>
+  {#- Prototype (AYONpedia's new navigation): the rail's places, as on AYONpedia's menu -#}
+  {% import "partials/ayon-nav.html" as ayon with context %}
+  <nav class="ayon-drawer-rail" aria-label="Docs sites">
+    {% for label, icon, path, active in ayon.ayon_rail %}
+      <a class="ayon-rail__item{% if active %} ayon-rail__item--active{% endif %}" href="{{ ayon.ayon_home }}{{ path }}" title="{{ label }}"{% if active %} aria-current="page"{% endif %}>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+        <span class="ayon-rail__label">{{ label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
   <label class="md-nav__title" for="__drawer">
     <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-nav__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
       {% include "partials/logo.html" %}
