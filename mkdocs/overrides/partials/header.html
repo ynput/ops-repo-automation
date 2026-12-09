@@ -7,9 +7,9 @@
       follows it;
     - the repository link comes before the search box, and the theme picker
       after it, so search and the picker end the bar as on AYONpedia.
-  Prototype (AYONpedia's new navigation), on wide screens: the header is
-  AYONpedia's top bar (Ynput's links, the AYONpedia logo in the centre, search
-  and the theme picker) and, below it, the tab row: an arrow back to AYONpedia's
+  Prototype (AYONpedia's new navigation), on wide screens: the Ynput bar
+  (partials/ynput-bar.html, unchanged) is the top bar; the header's logo, search
+  and theme picker sit in its row, and the header itself is the tab row: an arrow back to AYONpedia's
   list of addons, this site's name as the one tab, its version next to it, and
   the repository at the end. The rail
   (partials/ayon-rail.html) leads back to AYONpedia's API > Addons page.
@@ -22,20 +22,6 @@
   {% set class = class ~ " md-header--shadow" %}
 {% endif %}
 <header class="{{ class }}" data-md-component="header">
-  {#- Prototype, wide screens: the left of AYONpedia's top bar, Ynput's logo and
-      links (the Ynput bar above the header is hidden there); the links of
-      AYONpedia's Ynput bar (src/components/YnputNavbar), keep them in sync -#}
-  <div class="ayon-topbar">
-    <a class="ayon-topbar__ynput" href="https://ayon.app/" target="_blank" rel="noopener noreferrer">
-      <img src="{{ 'img/ynput_logo_small_W.svg' | url }}" alt="Ynput">
-    </a>
-    {% for name, link in [("Visit website", "https://ayon.app/"), ("Ynput Cloud", "https://ynput.cloud/"), ("Try AYON", "https://playground.ayon.app/"), ("Feedback", "https://feedback.ayon.app/"), ("Community", "https://community.ynput.io/")] %}
-      <a class="ayon-topbar__link" href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ name }}</a>
-    {% endfor %}
-    <a class="ayon-topbar__icon md-icon" href="https://x.com/ynput_io" target="_blank" rel="noopener noreferrer" aria-label="X">{% include ".icons/ayon/x.svg" %}</a>
-    <a class="ayon-topbar__icon md-icon" href="https://github.com/ynput" target="_blank" rel="noopener noreferrer" aria-label="GitHub">{% include ".icons/ayon/github.svg" %}</a>
-    <a class="ayon-topbar__icon md-icon" href="https://discord.gg/ynput" target="_blank" rel="noopener noreferrer" aria-label="Discord">{% include ".icons/ayon/discord.svg" %}</a>
-  </div>
   <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
     <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="AYONpedia" class="md-header__button md-logo" aria-label="AYONpedia" data-md-component="logo">
       {% include "partials/logo.html" %}

@@ -1041,7 +1041,6 @@ html,
    this site's name as the one tab, its version next to it, and the repository
    at the end. From 76.25em, where Material shows the page list;
    below, the Ynput bar and the header are as before. */
-.ayon-topbar,
 .ayon-rail,
 .ayon-back {
     display: none;
@@ -1052,20 +1051,68 @@ html,
         --ayon-topbar-height: 48px;
         --ayon-tabrow-height: 46px;
         --ayon-page-left: calc(var(--ayon-rail-width) + 12px);
-        /* where the top bar's links end (partials/header.html), measured */
+        /* where the Ynput bar's links end in the top bar, measured with the links of
+           partials/ynput-bar.html; measure again when they change */
         --ayon-topbar-end: 610px;
     }
     body {
         background-color: var(--ayon-surface-low);
     }
+    /* the Ynput bar (partials/ynput-bar.html) is the top bar: it stays at the
+       top, its logo, links and icons in one row on the left, small and quiet
+       like the AYON web app's top bar */
     .ynput-bar {
-        display: none;
+        position: sticky;
+        top: 0;
+        /* under the header, whose logo, search and theme picker sit in this row */
+        z-index: 3;
+        align-items: center;
+        gap: 2px;
+        padding: 0 8px;
+        border-bottom: none;
+    }
+    .ynput-bar__logo {
+        margin: 0 8px 0 2px;
+    }
+    .ynput-bar__logo img {
+        height: 22px;
+    }
+    .ynput-bar__links {
+        gap: 2px;
+        margin: 0;
+    }
+    .ynput-bar__icons {
+        margin: 0;
+    }
+    .ynput-bar__links a,
+    .ynput-bar__icons a {
+        display: flex;
+        align-items: center;
+        width: auto;
+        height: 32px;
+        min-height: 0;
+        margin: 0;
+        padding: 0 8px;
+        border-radius: var(--ayon-radius-large);
+        color: var(--ayon-on-surface-variant);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+    }
+    .ynput-bar__icons a {
+        font-size: 15px;
+    }
+    .ynput-bar__links a:hover,
+    .ynput-bar__icons a:hover {
+        background-color: color-mix(in srgb, var(--ayon-on-surface) 8%, transparent);
+        color: var(--ayon-on-surface);
     }
 
-    /* the header: the top bar (frame) on top, the tab row (the panel's top) below */
+    /* the header: the tab row (the panel's top), under the top bar */
     .md-header,
     .md-header--shadow {
-        height: calc(var(--ayon-topbar-height) + var(--ayon-tabrow-height));
+        top: var(--ayon-topbar-height);
+        height: var(--ayon-tabrow-height);
         background-color: var(--ayon-surface-low);
         border-bottom: none;
         box-shadow: none;
@@ -1089,59 +1136,15 @@ html,
         top: calc(var(--ayon-topbar-height) + var(--ayon-tabrow-height));
     }
 
-    /* the top bar's left: Ynput's logo and links */
-    .ayon-topbar {
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: var(--ayon-topbar-height);
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 0 8px;
-    }
-    .ayon-topbar__ynput {
-        display: flex;
-        padding: 0 8px 0 2px;
-    }
-    .ayon-topbar__ynput img {
-        height: 22px;
-    }
-    [data-md-color-scheme="default"] .ayon-topbar__ynput img {
-        content: url("../img/ynput_logo_small_BG.svg");
-    }
-    .ayon-topbar__link,
-    .ayon-topbar__icon {
-        display: flex;
-        align-items: center;
-        height: 32px;
-        padding: 0 8px;
-        border-radius: var(--ayon-radius-large);
-        color: var(--ayon-on-surface-variant);
-        font-size: 13px;
-        font-weight: 500;
-        white-space: nowrap;
-    }
-    .ayon-topbar__link:hover,
-    .ayon-topbar__icon:hover {
-        background-color: color-mix(in srgb, var(--ayon-on-surface) 8%, transparent);
-        color: var(--ayon-on-surface);
-    }
-    .ayon-topbar__icon svg {
-        width: 15px;
-        height: 15px;
-        fill: currentColor;
-    }
-
     /* the AYONpedia logo in the centre of the window, like the studio logo in the app */
     .md-header .md-header__button.md-logo {
         position: absolute;
         top: calc(-1 * var(--ayon-topbar-height));
         /* on a narrow window, just after the top bar's links (--ayon-topbar-end:
-           where they end; 55px: half the logo) so it never covers them */
+           where they end; 87px: half the logo's box) so it never covers them */
         left: max(
             calc(50% - var(--ayon-page-left) / 2),
-            calc(var(--ayon-topbar-end) + 16px + 55px - var(--ayon-page-left))
+            calc(var(--ayon-topbar-end) + 16px + 87px - var(--ayon-page-left))
         );
         transform: translateX(-50%);
         height: var(--ayon-topbar-height);
