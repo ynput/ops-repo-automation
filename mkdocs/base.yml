@@ -75,6 +75,7 @@ plugins:
         - client/ayon_unreal/integration/**/*      # unreal fix
         - client/ayon_usd/ayon_bin_client/**/*.py  # usd fix
         - ./**/vendor/**/*                         # third party code
+        - ./**/_comfyui_plugin/**/*                # comfyui fix
         - .*/**/*
         - ./*.py
   - mkdocstrings:
