@@ -1,7 +1,8 @@
 # Shared MkDocs setup
 
 The API docs of AYON repositories (`docs.ayon.dev/<repo>/`) are built by
-`deploy_mkdocs.yml` and `deploy_mkdocs_remote_repo.yml`. The toolchain they
+`deploy_mkdocs.yml` and `deploy_mkdocs_remote_repo.yml` (and, for repositories
+on Forgejo, `.forgejo/workflows/deploy_mkdocs_remote.yml`). The toolchain they
 use is kept in one place, the [`mkdocs/`](../mkdocs) folder of this repository:
 
 | File | Purpose |
@@ -10,11 +11,18 @@ use is kept in one place, the [`mkdocs/`](../mkdocs) folder of this repository:
 | `mkdocs/hooks.py` | Shared MkDocs hooks: temporary `__init__.py` files for autoapi, `__pycache__` cleanup, the options below |
 | `mkdocs/requirements.txt` | Shared Python requirements |
 | `mkdocs/overrides/` | Shared assets: logo, favicon, `css/custom.css` |
-| `mkdocs/cleanup_versions.py` | Deletes old deployed versions, run by the workflows after `mike deploy` |
+| `mkdocs/deploy.sh` | The deploy steps shared by all workflows: requirements, `mike deploy`, cleanup |
+| `mkdocs/cleanup_versions.py` | Deletes old deployed versions, run by `deploy.sh` after `mike deploy` |
 
 The workflows check `mkdocs/` out to `.docs-setup/` inside the repository being
-built, install `.docs-setup/mkdocs/requirements.txt` on a pinned Python version
-and then run `mike deploy`.
+built and run `.docs-setup/mkdocs/deploy.sh`. It installs
+`.docs-setup/mkdocs/requirements.txt` with uv in a virtual environment on a
+pinned Python version, deploys the version from the tag (`test-build` when the
+run doesn't come from a tag) with the `latest` alias, deletes old versions and,
+for a tag, deletes `test-build`. The workflows only differ in how they check
+the repositories out and where they push. To try a deploy locally without
+pushing, run `bash .docs-setup/mkdocs/deploy.sh --no-push` (it commits to your
+local `gh-pages` branch).
 
 ## Repository setup
 
@@ -140,3 +148,41 @@ jobs:
       repo: ${{ github.repository }}
       docs_setup_ref: <branch>
 ```
+
+## Repositories on Forgejo
+
+Repositories on forge.ynput.io (e.g. `ayon-workflow`) use
+[`.forgejo/workflows/deploy_mkdocs_remote.yml`](../.forgejo/workflows/deploy_mkdocs_remote.yml),
+the Forgejo version of `deploy_mkdocs_remote_repo.yml`. It uses the same shared
+setup and pushes the docs to the `gh-pages` branch of a public GitHub
+repository, served at `docs.ayon.dev/<target repo>/`.
+
+The repository sets up `mkdocs.yml` and `.gitignore` as above (use
+`private: true` for private repositories) and calls the workflow by its full
+URL, which Forgejo allows for workflows in public repositories:
+
+```yaml
+name: Deploy MkDocs Remote
+
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch:
+
+jobs:
+  build-mk-docs:
+    uses: https://github.com/ynput/ops-repo-automation/.forgejo/workflows/deploy_mkdocs_remote.yml@develop
+    with:
+      target_repo: ynput/ayon-workflow-docs
+    secrets:
+      YNPUT_BOT_TOKEN: ${{ secrets.YNPUT_BOT_TOKEN }}
+      CI_USER: ${{ secrets.CI_USER }}
+      CI_EMAIL: ${{ secrets.CI_EMAIL }}
+```
+
+The `YNPUT_BOT_TOKEN`, `CI_USER` and `CI_EMAIL` secrets must be set on the
+forge, and the token needs write access to the target repository. The workflow
+runs on the `docker` runner label and checks out submodules over https; the
+deploy itself is the same `deploy.sh`. Test a branch the same way
+as above, with `@<branch>` and `docs_setup_ref: <branch>`.

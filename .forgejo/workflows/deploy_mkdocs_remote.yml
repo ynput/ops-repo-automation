@@ -1,0 +1,72 @@
+name: Deploy MkDocs Remote
+
+# Forgejo version of .github/workflows/deploy_mkdocs_remote_repo.yml, for
+# repositories on forge.ynput.io. It builds the API docs with the shared
+# mkdocs/ setup and pushes them to the gh-pages branch of a public GitHub
+# repository (e.g. ynput/ayon-workflow-docs). Caller example in
+# docs/mkdocs.md, "Repositories on Forgejo".
+#
+# The deploy steps are shared: mkdocs/deploy.sh. Differences from the GitHub
+# workflow, for the forge runner:
+# - runs on the `docker` runner label,
+# - checks out submodules over https (the runner has no SSH key).
+
+on:
+  workflow_call:
+    inputs:
+      target_repo:
+        description: "The target GitHub repo path (e.g., ynput/ayon-workflow-docs)"
+        type: string
+        required: true
+      docs_setup_ref:
+        description: "ops-repo-automation branch or tag to take the shared mkdocs/ setup from"
+        type: string
+        default: develop
+    secrets:
+      YNPUT_BOT_TOKEN:
+        required: true
+      CI_USER:
+        required: true
+      CI_EMAIL:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: docker
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout submodules
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule update --init --recursive
+
+      - name: Checkout shared docs setup
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            --branch "${{ inputs.docs_setup_ref }}" \
+            https://github.com/ynput/ops-repo-automation.git .docs-setup
+          git -C .docs-setup sparse-checkout set mkdocs
+
+      - name: 🔑 Set Authentication
+        run: |
+          git config --global user.name "${{ secrets.CI_USER }}"
+          git config --global user.email "${{ secrets.CI_EMAIL }}"
+
+      - name: Configure Target Remote
+        run: |
+          git remote add target-repo "https://x-access-token:${{ secrets.YNPUT_BOT_TOKEN }}@github.com/${{ inputs.target_repo }}.git"
+          git fetch target-repo gh-pages || echo "gh-pages doesn't exist yet on target"
+
+      - name: Install uv
+        uses: https://github.com/astral-sh/setup-uv@v5
+
+      - name: Deploy
+        run: |
+          bash .docs-setup/mkdocs/deploy.sh --remote target-repo
