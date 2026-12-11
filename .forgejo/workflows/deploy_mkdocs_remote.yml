@@ -8,7 +8,8 @@ name: Deploy MkDocs Remote
 #
 # The deploy steps are shared: mkdocs/deploy.sh. Differences from the GitHub
 # workflow, for the forge runner:
-# - runs on the `docker` runner label,
+# - runs on the `docker` runner label (callers must set `runs-on: docker`
+#   too: Forgejo runs it as one job of the caller and takes the label there),
 # - checks out submodules over https (the runner has no SSH key).
 
 on:

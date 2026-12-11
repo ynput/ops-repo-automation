@@ -172,6 +172,7 @@ on:
 
 jobs:
   build-mk-docs:
+    runs-on: docker
     uses: https://github.com/ynput/ops-repo-automation/.forgejo/workflows/deploy_mkdocs_remote.yml@develop
     with:
       target_repo: ynput/ayon-workflow-docs
@@ -182,7 +183,9 @@ jobs:
 ```
 
 The `YNPUT_BOT_TOKEN`, `CI_USER` and `CI_EMAIL` secrets must be set on the
-forge, and the token needs write access to the target repository. The workflow
-runs on the `docker` runner label and checks out submodules over https; the
+forge, and the token needs write access to the target repository. Forgejo runs
+a workflow from another instance as a single job of the caller, so the caller
+sets the runner label (`runs-on: docker`); without it the run waits for a
+runner with no labels. The workflow checks out submodules over https; the
 deploy itself is the same `deploy.sh`. Test a branch the same way
 as above, with `@<branch>` and `docs_setup_ref: <branch>`.
