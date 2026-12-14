@@ -1,0 +1,58 @@
+{#-
+  Material for MkDocs 9.x partials/nav.html with one change, for AYONpedia's
+  drawer on narrow screens (below 997px): a top row with the theme button on
+  the left and a close button on the right. The title below it (the site name)
+  is drawn as AYONpedia's "Back to main menu" bar, without the logo, by
+  css/ayon-theme.css. On wide screens the row and the title are hidden.
+  The theme button opens a Dark / Light / System menu whose entries are labels
+  of the header's palette inputs (partials/palette.html), so both pickers set
+  the same choice; js/ayon-theme.js opens and closes it.
+  Keep in sync with Material when updating it.
+-#}
+{% import "partials/nav-item.html" as item with context %}
+{% set class = "md-nav md-nav--primary" %}
+{% if "navigation.tabs" in features %}
+  {% set class = class ~ " md-nav--lifted" %}
+{% endif %}
+{% if "toc.integrate" in features %}
+  {% set class = class ~ " md-nav--integrated" %}
+{% endif %}
+<nav class="{{ class }}" aria-label="{{ lang.t('nav') }}" data-md-level="0">
+  <div class="ayon-drawer__top">
+    {% if config.theme.palette and not config.theme.palette is mapping %}
+      <div class="ayon-theme__picker ayon-theme__picker--drawer">
+        <button type="button" class="md-icon ayon-theme__button ayon-drawer__button" aria-label="Theme" aria-haspopup="true" aria-expanded="false">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ config.theme.palette[0].toggle.icon }}</span>
+        </button>
+        <div class="ayon-theme__menu" role="menu" aria-label="Theme" hidden>
+          {% for option in config.theme.palette %}
+            <label class="ayon-theme__option" for="__palette_{{ loop.index0 }}" role="menuitemradio" data-icon="{{ option.toggle.icon }}">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ option.toggle.icon }}</span>
+              {{ option.toggle.name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <label class="md-icon ayon-drawer__button ayon-drawer__close" for="__drawer" aria-label="Close menu" title="Close menu">
+      <svg viewBox="0 0 15 15" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2"><path d="M.75.75l13.5 13.5M14.25.75L.75 14.25"/></g></svg>
+    </label>
+  </div>
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-nav__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ config.site_name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">
+      {% include "partials/source.html" %}
+    </div>
+  {% endif %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}
+      {% set path = "__nav_" ~ loop.index %}
+      {{ item.render(nav_item, path, 1) }}
+    {% endfor %}
+  </ul>
+</nav>

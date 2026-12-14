@@ -11,8 +11,12 @@
 #     - License: license.md
 #
 # Paths below are relative to the repository root, not to this file.
-# The logo, favicon and custom.css come from `overrides/`; a file with the
-# same path in the repository's `docs/` folder takes precedence.
+# The logo, favicon and the AYON theme (css/ayon-theme.css, js/ayon-theme.js
+# and partials/, styled after AYONpedia) come from `overrides/`; a file with
+# the same path in the repository's `docs/` folder takes precedence.
+#
+# For AI agents, like AYONpedia, each site gets llms.txt, llms-full.txt and a
+# Markdown copy of every page (the llmstxt plugin below).
 #
 # Options a repository can set in its `mkdocs.yml`; `hooks.py` handles them:
 #
@@ -25,29 +29,50 @@
 theme:
   name: material
   custom_dir: .docs-setup/mkdocs/overrides
+  # The theme picker of AYONpedia and the AYON web app (overrides/partials/
+  # palette.html): Dark (the default), Light and System. The icons are
+  # Material Symbols names. Material resolves System through the `media` of
+  # the Light and Dark entries, so keep those.
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+        icon: dark_mode
+        name: Dark
     - media: "(prefers-color-scheme: light)"
       scheme: default
       toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-  logo: img/ay-symbol-blackw-full.png
+        icon: light_mode
+        name: Light
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: computer
+        name: System
+  font:
+    text: Inter
+  icon:
+    # AYONpedia's magnifier (Infima's), in overrides/.icons/ayon/
+    search: ayon/search
+    # AYONpedia's menu button (Docusaurus' navbar toggle)
+    menu: ayon/menu
+  # css/ayon-theme.css swaps it for the black logo on the light scheme
+  logo: img/AYON_docs_white.svg
   favicon: img/favicon.ico
+  # No navigation.sections: sections collapse with a chevron, as on AYONpedia
   features:
-    - navigation.sections
     - navigation.path
+    # Back-to-top button when scrolling up, styled like AYONpedia's in css/ayon-theme.css
+    - navigation.top
     - navigation.prune
 
 extra:
+  # The AYON docs logo in the header leads to AYONpedia
+  homepage: https://docs.ayon.dev/
   version:
     provider: mike
 
-extra_css: [css/custom.css]
+extra_css: [css/ayon-theme.css]
+extra_javascript: [js/ayon-theme.js]
 
 markdown_extensions:
   - mdx_gh_links
@@ -86,6 +111,20 @@ plugins:
             - client/*
             - server/*
             - services/*
+  # llms.txt, llms-full.txt and a Markdown copy of every page for AI agents, as AYONpedia has them.
+  # The links need site_url, which hooks.py sets to https://docs.ayon.dev/<site_name>/latest/ when a
+  # repository doesn't set it.
+  - llmstxt:
+      markdown_description: >-
+        The API reference of an AYON repository, generated from its code. What the addon does and how
+        to set it up is in AYONpedia, the AYON reference: https://docs.ayon.dev/llms.txt
+      full_output: llms-full.txt
+      # the Markdown copies leave out the source code of each object (llmstxt_preprocess.py)
+      preprocess: .docs-setup/mkdocs/llmstxt_preprocess.py
+      # hooks.py adds a "Pages" section first, with the pages of the repository's nav
+      sections:
+        API reference:
+          - "autoapi/*"
   - minify:
       minify_html: true
       minify_js: true
