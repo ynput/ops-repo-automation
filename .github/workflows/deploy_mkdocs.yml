@@ -48,39 +48,9 @@ jobs:
           git config --global user.name "${{ secrets.CI_USER }}"
           git config --global user.email "${{ secrets.CI_EMAIL }}"
 
-      - name: Get current tag
-        id: git_tag
-        uses: devops-actions/action-get-tag@v1.0.3
-        with:
-          default: test-build
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
+      - name: Deploy
         run: |
-          requirements=(-r .docs-setup/mkdocs/requirements.txt)
-          # Repositories that don't use the shared base config yet
-          if [ -f mkdocs_requirements.txt ]; then
-            requirements+=(-r mkdocs_requirements.txt)
-          fi
-          # One call, so pip resolves both files together
-          python3 -m pip install "${requirements[@]}"
-
-      - name: Mike deploy ${{ steps.git_tag.outputs.tag }}
-        run: |
-          mike deploy --update-aliases ${{ steps.git_tag.outputs.tag }} latest --branch gh-pages --push
-          mike set-default latest --branch gh-pages --push
-      - name: Remove old versions
-        run: |
-          python3 .docs-setup/mkdocs/cleanup_versions.py --branch gh-pages --push
-      - name: Remove dummy version on triggering from a tag
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          if mike list | grep -q "^test-build\$"; then
-            echo "Version 'test-build' found. Deleting..."
-            mike delete test-build --branch gh-pages --push
-          fi
-
+          bash .docs-setup/mkdocs/deploy.sh
