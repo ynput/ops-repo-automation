@@ -1,0 +1,229 @@
+name: Update Addon Docs
+
+# Opens a pull request on the documentation site (AYONpedia) that brings the pages
+# of an addon up to its new release. Claude Code does the update, following
+# "Updating an addon page after a release" in the AGENTS.md of the docs repo;
+# this workflow only prepares the inputs, runs the checks and opens the PR.
+# See docs/update_addon_docs.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Addon repository, e.g. ynput/ayon-houdini"
+        type: string
+        required: true
+      tag:
+        description: "Release tag to document"
+        type: string
+        required: true
+      docs_base_branch:
+        description: "Branch of the docs repo to update"
+        type: string
+        default: main
+  workflow_call:
+    inputs:
+      repo:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      docs_repo:
+        type: string
+        default: ynput/ayon-documentation
+      docs_base_branch:
+        type: string
+        default: main
+      model:
+        type: string
+        default: claude-sonnet-5-5
+      max_turns:
+        type: number
+        default: 60
+    secrets:
+      YNPUT_BOT_TOKEN:
+        required: true
+      CI_USER:
+        required: true
+      CI_EMAIL:
+        required: true
+      ANTHROPIC_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  GH_TOKEN: ${{ secrets.YNPUT_BOT_TOKEN }}
+  ADDON_REPO: ${{ inputs.repo }}
+  TAG: ${{ inputs.tag }}
+  DOCS_REPO: ${{ inputs.docs_repo || 'ynput/ayon-documentation' }}
+  DOCS_BASE: ${{ inputs.docs_base_branch || 'main' }}
+
+jobs:
+  update-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout docs repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DOCS_REPO }}
+          ref: ${{ env.DOCS_BASE }}
+          token: ${{ secrets.YNPUT_BOT_TOKEN }}
+
+      - name: Checkout addon repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repo }}
+          token: ${{ secrets.YNPUT_BOT_TOKEN }}
+          path: .addon-src
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Find the documented pages
+        id: pages
+        run: |
+          addon_name="${ADDON_REPO#*/}"
+          pages=$(grep -rl --include='*.md' "^addon_repo: ${addon_name}\$" website/docs/addons || true)
+          if [ -z "$pages" ]; then
+            echo "No AYONpedia page has addon_repo: ${addon_name}; nothing to update."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          first=$(echo "$pages" | head -n 1)
+          documented=$(sed -n 's/^addon_version: *//p' "$first" | head -n 1 | tr -d '"'"'"' ')
+          echo "Pages: $(echo "$pages" | tr '\n' ' ')"
+          echo "Documented version: ${documented}, release: ${TAG}"
+          if [ "$documented" = "$TAG" ]; then
+            echo "The pages already describe ${TAG}; nothing to update."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git -C .addon-src rev-parse -q --verify "refs/tags/${documented}" > /dev/null; then
+            echo "::warning::The documented version ${documented} has no tag in ${ADDON_REPO}; Claude compares against the history instead."
+          fi
+          git -C .addon-src checkout -q "refs/tags/${TAG}"
+          {
+            echo "skip=false"
+            echo "addon_name=${addon_name}"
+            echo "documented=${documented}"
+            echo "folder=$(dirname "$first")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Collect release notes
+        if: steps.pages.outputs.skip == 'false'
+        env:
+          DOCUMENTED: ${{ steps.pages.outputs.documented }}
+        run: |
+          mkdir -p .docs-update
+          # The notes of every release after the documented version, newest first
+          gh release list --repo "$ADDON_REPO" --limit 50 --json tagName,isDraft,isPrerelease \
+            --jq '.[] | select(.isDraft | not) | select(.isPrerelease | not) | .tagName' > .docs-update/tags.txt
+          : > .docs-update/release_notes.md
+          while read -r tag; do
+            [ "$tag" = "$DOCUMENTED" ] && break
+            {
+              echo "# ${tag}"
+              gh release view "$tag" --repo "$ADDON_REPO" --json body --jq .body
+              echo
+            } >> .docs-update/release_notes.md
+          done < .docs-update/tags.txt
+          echo ".docs-update/" >> .git/info/exclude
+          echo ".addon-src/" >> .git/info/exclude
+          wc -l .docs-update/release_notes.md
+
+      - name: Update the pages with Claude Code
+        if: steps.pages.outputs.skip == 'false'
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.YNPUT_BOT_TOKEN }}
+          prompt: |
+            The addon repository ${{ inputs.repo }} has released ${{ inputs.tag }}.
+            Its AYONpedia pages are in ${{ steps.pages.outputs.folder }} and describe
+            version ${{ steps.pages.outputs.documented }}.
+
+            Bring those pages up to ${{ inputs.tag }} by following the section
+            "Updating an addon page after a release" of AGENTS.md, and the README
+            sections it points to. The addon source, checked out at ${{ inputs.tag }}
+            with its full history, is in .addon-src/ (compare with
+            `git -C .addon-src diff ${{ steps.pages.outputs.documented }} ${{ inputs.tag }}`).
+            The release notes since the documented version are in
+            .docs-update/release_notes.md.
+
+            Only edit files under website/. Do not commit, push or open a pull
+            request: a later step does that. When you are done, write a short
+            summary of what you changed, and anything you could not verify, to
+            .docs-update/summary.md, as Markdown for the pull request description.
+          claude_args: >-
+            --model ${{ inputs.model || 'claude-sonnet-5-5' }}
+            --max-turns ${{ inputs.max_turns || 60 }}
+            --add-dir .addon-src
+            --permission-mode acceptEdits
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git -C .addon-src diff:*),Bash(git -C .addon-src log:*),Bash(git -C .addon-src show:*),Bash(git -C .addon-src tag:*),Bash(python website/scripts/check_addon_pages.py:*),Bash(python website/scripts/check_anchors.py:*),Bash(python website/scripts/check_icons.py:*),Bash(python website/scripts/build_addons_index.py:*)"
+
+      - name: Run the docs checks
+        if: steps.pages.outputs.skip == 'false'
+        id: checks
+        run: |
+          cd website
+          status=0
+          : > ../.docs-update/checks.md
+          for script in check_addon_pages check_anchors check_icons; do
+            if out=$(python "scripts/${script}.py" 2>&1); then
+              echo "- \`${script}\`: passed" >> ../.docs-update/checks.md
+            else
+              status=1
+              {
+                echo "- \`${script}\`: **failed**"
+                echo '  ```'
+                echo "$out" | tail -n 20 | sed 's/^/  /'
+                echo '  ```'
+              } >> ../.docs-update/checks.md
+            fi
+          done
+          cat ../.docs-update/checks.md
+          # A failing check doesn't stop the PR: the reviewer sees it in the description.
+          echo "failed=${status}" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        if: steps.pages.outputs.skip == 'false'
+        env:
+          ADDON_NAME: ${{ steps.pages.outputs.addon_name }}
+          DOCUMENTED: ${{ steps.pages.outputs.documented }}
+        run: |
+          if [ -z "$(git status --porcelain -- website)" ]; then
+            echo "Claude made no change; no pull request."
+            exit 0
+          fi
+          git config user.name "${{ secrets.CI_USER }}"
+          git config user.email "${{ secrets.CI_EMAIL }}"
+          branch="docs/${ADDON_NAME}-${TAG}"
+          git switch -c "$branch"
+          git add website
+          git commit -q -m "${ADDON_NAME}: update the docs to ${TAG}"
+          git push -q --force origin "$branch"
+          {
+            echo "## Changelog Description"
+            echo "Updates the ${ADDON_NAME} pages from ${DOCUMENTED} to [${TAG}](https://github.com/${ADDON_REPO}/releases/tag/${TAG})."
+            echo
+            echo "## Additional info"
+            if [ -s .docs-update/summary.md ]; then cat .docs-update/summary.md; else echo "Claude wrote no summary."; fi
+            echo
+            echo "### Checks"
+            cat .docs-update/checks.md
+            echo
+            echo "## Testing notes"
+            echo "Written by Claude Code from the release; review it against the release before merging."
+          } > .docs-update/pr_body.md
+          if gh pr view "$branch" --repo "$DOCS_REPO" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --repo "$DOCS_REPO" --body-file .docs-update/pr_body.md
+          else
+            gh pr create --repo "$DOCS_REPO" --base "$DOCS_BASE" --head "$branch" --draft \
+              --title "${ADDON_NAME}: update the docs to ${TAG}" \
+              --body-file .docs-update/pr_body.md
+          fi
