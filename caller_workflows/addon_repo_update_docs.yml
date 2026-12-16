@@ -42,4 +42,5 @@ jobs:
       YNPUT_BOT_TOKEN: ${{ secrets.YNPUT_BOT_TOKEN }}
       CI_USER: ${{ secrets.CI_USER }}
       CI_EMAIL: ${{ secrets.CI_EMAIL }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -48,8 +48,12 @@ on:
         required: true
       CI_EMAIL:
         required: true
+      # One of the two Claude credentials. The subscription token comes first,
+      # so runs use a Claude subscription instead of API billing while it is set.
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
       ANTHROPIC_API_KEY:
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -140,7 +144,10 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Only one credential is passed: the subscription token when it is set,
+          # otherwise the API key.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
           github_token: ${{ secrets.YNPUT_BOT_TOKEN }}
           prompt: |
             The addon repository ${{ inputs.repo }} has released ${{ inputs.tag }}.

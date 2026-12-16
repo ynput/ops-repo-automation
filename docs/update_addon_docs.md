@@ -35,7 +35,7 @@ Nothing is merged automatically: a person reviews the pull request against the r
 
 | What | Where |
 |---|---|
-| `ANTHROPIC_API_KEY` | Organization secret (or a secret of each addon repository) |
+| `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Organization secret (or a secret of each addon repository). One is enough; see [Credentials](#credentials) |
 | `YNPUT_BOT_TOKEN` | Already used by the release workflows. It needs read access to the addon repository (private ones included) and write access to `ayon-documentation` |
 | `CI_USER`, `CI_EMAIL` | Already used by the release workflows |
 | Caller workflow | Copy `caller_workflows/addon_repo_update_docs.yml` to `.github/workflows/` of the addon repository |
@@ -43,6 +43,23 @@ Nothing is merged automatically: a person reviews the pull request against the r
 The caller reacts to `release: published`. GitHub doesn't start workflows for
 events caused by the default `GITHUB_TOKEN`, so this works because
 `release_trigger.yml` creates releases with `YNPUT_BOT_TOKEN`.
+
+## Credentials
+
+The workflow passes Claude Code one credential:
+
+- **`CLAUDE_CODE_OAUTH_TOKEN`**, when it is set: a token of a Claude subscription
+  (Pro, Max, Team or Enterprise), created with `claude setup-token`. Runs cost
+  nothing beyond the subscription, but they count against that person's usage
+  limits, together with their own Claude Code use, and stop working when the
+  token or the seat goes away. A run that hits the usage limit fails; run it
+  again later.
+- **`ANTHROPIC_API_KEY`** otherwise: a key from the Claude Console, billed per
+  token. Meant for when the automation is adopted, since it belongs to the
+  organization and not to one person.
+
+Removing `CLAUDE_CODE_OAUTH_TOKEN` moves every run to the API key, without a
+change to the workflow.
 
 ## Running it by hand
 
@@ -60,9 +77,22 @@ internal detail made it into the pull request.
 ## Cost
 
 Each run is one Claude Code session: reading the release notes, the diff and
-the pages, then editing. A patch release with a few changes is a small run; a
-release with many changes reads more. `max_turns` (default 60) caps a run. The
-first runs give the real numbers.
+the pages, then editing. With a subscription token it costs nothing beyond the
+subscription. With an API key, estimated on the default model
+(`claude-sonnet-5-5`, $2 / $10 per million input / output tokens, $0.10 for
+cached input):
+
+| Release | Turns | Context per turn | Estimate per run |
+|---|---|---|---|
+| Small (a patch with a few changes) | ~20 | 30–60K tokens | $0.30–0.60 |
+| Typical | 30–40 | 50–100K tokens | $0.60–1.00 |
+| Large (a big diff, many pages) | up to 60 | 100–150K tokens | $1.50–2.50 |
+
+Most of the context is read again from the prompt cache on each turn, which is
+cheap; the output (and thinking) is the larger part. Claude Opus costs about
+twice as much. At 30–60 addon releases a month that is about $20–60 a month.
+`max_turns` (default 60) caps a run. These are estimates: the run log reports
+the real tokens and cost of each run.
 
 ## To verify on the first run
 
