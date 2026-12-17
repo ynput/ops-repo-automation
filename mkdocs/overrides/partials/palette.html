@@ -1,5 +1,5 @@
 {#-
-  Theme picker like AYONpedia's and the AYON web app's: a button with the icon
+  Theme picker like AYON Docs' and the AYON web app's: a button with the icon
   of the current choice opens a menu with Dark, Light and System. It replaces
   Material's partials/palette.html and keeps its markup contract, so Material
   still applies and stores the choice:
@@ -8,11 +8,11 @@
     - Material hides the element right after each input unless that input is
       the chosen one, so the button after each input shows only the current
       icon.
-  Icons are Material Symbols names (`toggle.icon`), as on AYONpedia; the font is
+  Icons are Material Symbols names (`toggle.icon`), as on AYON Docs; the font is
   loaded by css/ayon-theme.css. js/ayon-theme.js opens and closes the menu.
 -#}
 <form class="md-header__option ayon-theme" data-md-component="palette">
-  {#- Dark (the first entry) by default, like AYONpedia, instead of following the system -#}
+  {#- Dark (the first entry) by default, like AYON Docs, instead of following the system -#}
   <script>__md_get("__palette")||__md_set("__palette",{index:0})</script>
   <div class="ayon-theme__picker">
     {% for option in config.theme.palette %}

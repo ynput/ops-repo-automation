@@ -1,0 +1,45 @@
+{#-
+  App menu of AYON Docs (ayon-documentation, src/components/AppMenu): a 9-dot
+  button at the end of the header that opens the links to the other AYON places,
+  like the app menu of the AYON web app. Keep the links in sync with it. Plain
+  links, always in the page and hidden when closed, so crawlers see them too.
+  js/ayon-theme.js opens and closes it; the icons are Material Symbols names,
+  loaded by css/ayon-theme.css, or the SVGs of .icons/ayon/.
+-#}
+{% set app_menu = [
+  [
+    ("AYON Home", "https://ayon.app/", "language"),
+    ("Ynput Cloud", "https://ynput.cloud/", "cloud"),
+    ("Try AYON", "https://playground.ayon.app/", "play_circle"),
+  ],
+  [
+    ("Help center", "https://help.ayon.app/", "help"),
+    ("Feedback", "https://feedback.ayon.app/", "lightbulb"),
+  ],
+  [
+    ("Community", "https://community.ynput.io/", "forum"),
+    ("Discord", "https://discord.gg/ynput", "svg:discord"),
+    ("GitHub", "https://github.com/ynput", "svg:github"),
+    ("X", "https://x.com/ynput_io", "svg:x"),
+  ],
+] %}
+<div class="ayon-apps">
+  <button type="button" class="md-header__button md-icon ayon-apps__button" title="AYON apps and links" aria-label="AYON apps and links" aria-haspopup="true" aria-expanded="false">
+    <span class="material-symbols-outlined" aria-hidden="true">apps</span>
+  </button>
+  <nav class="ayon-apps__menu" aria-label="AYON apps and links" hidden>
+    {% for group in app_menu %}
+      {% if not loop.first %}<hr class="ayon-apps__divider">{% endif %}
+      {% for name, link, icon in group %}
+        <a class="ayon-apps__item" href="{{ link }}" target="_blank" rel="noopener noreferrer" tabindex="-1">
+          {% if icon.startswith("svg:") %}
+            <span class="ayon-apps__svg" aria-hidden="true">{% include ".icons/ayon/" ~ icon[4:] ~ ".svg" %}</span>
+          {% else %}
+            <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+          {% endif %}
+          {{ name }}
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+</div>

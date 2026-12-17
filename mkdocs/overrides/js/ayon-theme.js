@@ -1,7 +1,8 @@
 /*
- * Header behaviour of the AYON theme, like AYONpedia:
+ * Header behaviour of the AYON theme, like AYON Docs:
  *   - the theme picker menus (partials/palette.html, and the drawer's in
  *     partials/nav.html): open, close, mark the choice;
+ *   - the app menu (partials/app-menu.html): open and close;
  *   - Ctrl+K (Cmd+K on macOS) focuses the search box, with the keys shown in it.
  */
 (function () {
@@ -9,8 +10,8 @@
      * Mermaid: Material draws each diagram in a closed shadow root, out of reach
      * of the page's CSS. Mermaid 11 puts arrow labels in a half-transparent box a
      * little wider than the label, which shows as thin lines on its sides;
-     * AYONpedia's Mermaid has no such box. Nodes with the `main` class
-     * (classDef main) are the highlighted ones: as on AYONpedia, their colour
+     * AYON Docs' Mermaid has no such box. Nodes with the `main` class
+     * (classDef main) are the highlighted ones: as on AYON Docs, their colour
      * follows the theme, the primary colour as the border and a tint of it as
      * the fill. Give every diagram root a sheet with both rules (adopted sheets
      * survive Material writing the SVG into the root; the page's custom
@@ -80,6 +81,27 @@
         });
         inputs.forEach((input) => input.addEventListener("change", showChoice));
     }
+
+    // The app menu (partials/app-menu.html): open, close, and only the open
+    // menu's links in the tab order
+    document.querySelectorAll(".ayon-apps").forEach((apps) => {
+        const button = apps.querySelector(".ayon-apps__button");
+        const menu = apps.querySelector(".ayon-apps__menu");
+        const links = Array.from(menu.querySelectorAll("a"));
+        const setOpen = (open) => {
+            menu.hidden = !open;
+            button.setAttribute("aria-expanded", String(open));
+            links.forEach((link) => (link.tabIndex = open ? 0 : -1));
+        };
+        button.addEventListener("click", () => setOpen(menu.hidden));
+        links.forEach((link) => link.addEventListener("click", () => setOpen(false)));
+        apps.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") setOpen(false);
+        });
+        document.addEventListener("click", (event) => {
+            if (!apps.contains(event.target)) setOpen(false);
+        });
+    });
 
     const form = document.querySelector(".md-search__form");
     const query = document.querySelector(".md-search__input");

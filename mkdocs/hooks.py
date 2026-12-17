@@ -3,8 +3,8 @@
 - Add temporary `__init__.py` files to Python folders that miss one, so
   `mkdocs-autoapi` doesn't skip them, and remove them after the build.
 - Remove `__pycache__` folders before the build.
-- Switch the built site to its narrow layout at 997px, as AYONpedia does,
-  instead of Material's 1220px and 960px (`use_ayonpedia_breakpoint`).
+- Switch the built site to its narrow layout at 997px, as AYON Docs does,
+  instead of Material's 1220px and 960px (`use_docs_breakpoint`).
 - Options a repository can set under `extra` in its `mkdocs.yml`:
   - `private: true` hides the repository link and the source code of
     documented objects, for private repositories.
@@ -86,9 +86,9 @@ def remove_pycache_dirs() -> None:
 
 # Material switches to its narrow layout in two steps: the page list goes into
 # the drawer below 76.25em (1220px) and the table of contents below 60em
-# (960px). AYONpedia (Docusaurus) does both at 997px. Material's breakpoints
+# (960px). AYON Docs (Docusaurus) does both at 997px. Material's breakpoints
 # are compiled into its stylesheet and script, so the built copies get
-# AYONpedia's: 62.3125em is 997px. css/ayon-theme.css uses the same values.
+# AYON Docs': 62.3125em is 997px. css/ayon-theme.css uses the same values.
 WIDE = "62.3125em"       # min-width, 997px
 NARROW = "62.296875em"   # max-width, 996.75px
 _BREAKPOINTS = {
@@ -99,7 +99,7 @@ _BREAKPOINTS = {
 }
 
 
-def use_ayonpedia_breakpoint(site_dir: Path) -> None:
+def use_docs_breakpoint(site_dir: Path) -> None:
     """Rewrite Material's two layout breakpoints to 997px in the built site."""
     for css in site_dir.glob("assets/stylesheets/main.*.min.css"):
         text = css.read_text(encoding="utf-8")
@@ -189,7 +189,7 @@ def on_pre_build(config: MkDocsConfig) -> None:
 
 def on_post_build(config: MkDocsConfig) -> None:
     remove_missing_init_files()
-    use_ayonpedia_breakpoint(Path(config.site_dir))
+    use_docs_breakpoint(Path(config.site_dir))
 
 
 def on_build_error(error: Exception) -> None:

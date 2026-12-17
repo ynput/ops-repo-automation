@@ -1,6 +1,5 @@
 {#-
-  The Ynput bar above the header, as on AYONpedia. It scrolls away; the header
-  below it stays at the top. The head links the page's Markdown copy.
+  The head links the page's Markdown copy.
 -#}
 {% extends "base.html" %}
 
@@ -12,7 +11,7 @@
   {%- endif %}
 {% endblock %}
 
-{#- AYONpedia's "On this page" box above the title on narrow screens (below
+{#- AYON Docs' "On this page" box above the title on narrow screens (below
     997px), where the table of contents column is hidden; css/ayon-theme.css
     shows it only there, and keeps the table of contents out of the drawer -#}
 {% macro toc_list(items) %}
@@ -33,10 +32,5 @@
       {{ toc_list(page.toc) }}
     </details>
   {% endif %}
-  {{ super() }}
-{% endblock %}
-
-{% block header %}
-  {% include "partials/ynput-bar.html" %}
   {{ super() }}
 {% endblock %}
