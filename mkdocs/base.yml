@@ -72,6 +72,9 @@ extra:
   addons_api: https://docs.ayon.dev/docs/developer/#addons-api
   version:
     provider: mike
+  # Plausible site the page ratings and the 404 page are sent to (main.html);
+  # leave empty to send nothing
+  plausible: docs.ayon.dev
 
 extra_css: [css/ayon-theme.css]
 extra_javascript: [js/ayon-theme.js]

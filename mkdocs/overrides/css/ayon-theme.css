@@ -18,7 +18,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@500;600&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap");
 /* only the icons of the theme picker; `block` hides the icon names while loading */
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=apps,arrow_back,cloud,computer,dark_mode,forum,help,language,light_mode,lightbulb,play_circle&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=apps,arrow_back,cloud,computer,dark_mode,forum,help,language,light_mode,lightbulb,play_circle,sentiment_dissatisfied,sentiment_neutral,sentiment_satisfied&display=block");
 
 /* ---------- AYON tokens: dark (slate, the default) ---------- */
 [data-md-color-scheme="slate"] {
@@ -1331,4 +1331,85 @@ html,
     margin: 6px 4px;
     border: 0;
     border-top: 1px solid var(--ayon-outline-variant);
+}
+
+/* "Was this page useful?" at the end of every page (partials/rating.html),
+   like AYON Docs' PageRating: the faces are in the text colour at rest and
+   take their brand swatch colour on hover, on keyboard focus and once chosen:
+   Error Red for No, UI Grey for Partly, Ynput Mint for Yes */
+.ayon-rating {
+    --rating-no: var(--ayon-brand-red);
+    --rating-partly: #c3c8cd; /* UI Grey 20 */
+    --rating-yes: var(--ayon-brand-mint);
+    margin-top: 2.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--ayon-outline-variant);
+    border-radius: var(--ayon-radius-large);
+    text-align: center;
+}
+/* UI Grey 20 is too light on the light background */
+[data-md-color-scheme="default"] .ayon-rating {
+    --rating-partly: #737d8c; /* UI Grey 40 */
+}
+.md-typeset .ayon-rating__question {
+    margin: 0;
+    font-weight: 600;
+}
+.ayon-rating__buttons {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+.ayon-rating__answer {
+    display: inline-flex;
+    padding: 0.25rem 0.5rem;
+    color: var(--ayon-on-surface);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--ayon-radius);
+    cursor: pointer;
+    transition: transform 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+.ayon-rating__answer:hover,
+.ayon-rating__answer:focus-visible {
+    transform: scale(1.1);
+}
+.ayon-rating__answer--no:hover,
+.ayon-rating__answer--no:focus-visible,
+.ayon-rating__chosen--no {
+    color: var(--rating-no);
+    border-color: var(--rating-no);
+}
+.ayon-rating__answer--partly:hover,
+.ayon-rating__answer--partly:focus-visible,
+.ayon-rating__chosen--partly {
+    color: var(--rating-partly);
+    border-color: var(--rating-partly);
+}
+.ayon-rating__answer--yes:hover,
+.ayon-rating__answer--yes:focus-visible,
+.ayon-rating__chosen--yes {
+    color: var(--rating-yes);
+    border-color: var(--rating-yes);
+}
+.ayon-rating .material-symbols-outlined {
+    font-size: 2.5rem;
+    line-height: 1;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 40;
+}
+.ayon-rating__thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+.ayon-rating__thanks[hidden],
+.ayon-rating__ask[hidden] {
+    display: none;
+}
+.md-typeset .ayon-rating__more {
+    margin: 1rem 0 0;
+    font-size: 0.875rem;
+    color: var(--ayon-on-surface-variant);
 }

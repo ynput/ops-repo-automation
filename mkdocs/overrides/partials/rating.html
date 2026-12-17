@@ -1,0 +1,29 @@
+{#-
+  "Was this page useful?" at the end of every page, answered with three faces,
+  like AYON Docs' page rating. js/ayon-theme.js sends the answer to Plausible
+  and remembers it; css/ayon-theme.css styles it.
+-#}
+<section class="ayon-rating" aria-label="Page rating">
+  <div class="ayon-rating__ask">
+    <p class="ayon-rating__question">Was this page useful?</p>
+    <div class="ayon-rating__buttons">
+      {%- for icon, value, label, tone in [
+        ("sentiment_dissatisfied", "No", "No, not useful", "no"),
+        ("sentiment_neutral", "Partly", "Partly useful", "partly"),
+        ("sentiment_satisfied", "Yes", "Yes, useful", "yes"),
+      ] %}
+      <button type="button" class="ayon-rating__answer ayon-rating__answer--{{ tone }}" data-rating="{{ value }}" data-icon="{{ icon }}" data-tone="{{ tone }}" aria-label="{{ label }}" title="{{ label }}">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="ayon-rating__thanks" hidden>
+    <span class="material-symbols-outlined ayon-rating__chosen" aria-hidden="true"></span>
+    <p class="ayon-rating__question">Thanks for your rating.</p>
+  </div>
+  <p class="ayon-rating__more">
+    Suggest a change, ask a question or send us a message on
+    <a href="https://feedback.ayon.app/" target="_blank" rel="noopener noreferrer">AYON Feedback</a>
+  </p>
+</section>

@@ -1,0 +1,8 @@
+{#-
+  Material's not-found page; the data attribute tells js/ayon-theme.js to send
+  the `404` event to Plausible, as AYON Docs does.
+-#}
+{% extends "main.html" %}
+{% block content %}
+  <h1 data-ayon-404>404 - Not found</h1>
+{% endblock %}

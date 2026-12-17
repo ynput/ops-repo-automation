@@ -25,6 +25,15 @@
   </ul>
 {% endmacro %}
 
+{#- Plausible, the same site as AYON Docs (the API sites are served on its
+    domain, under /<site_name>/); it ignores localhost -#}
+{% block analytics %}
+  {{ super() }}
+  {%- if config.extra.plausible %}
+    <script defer data-domain="{{ config.extra.plausible }}" src="https://plausible.io/js/script.js"></script>
+  {%- endif %}
+{% endblock %}
+
 {% block content %}
   {% if page.toc %}
     <details class="ayon-toc-mobile">
@@ -33,4 +42,5 @@
     </details>
   {% endif %}
   {{ super() }}
+  {% include "partials/rating.html" %}
 {% endblock %}

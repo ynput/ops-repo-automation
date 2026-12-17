@@ -123,3 +123,64 @@
         });
     }
 })();
+
+/*
+ * Plausible events, the same as AYON Docs sends: the page rating
+ * (partials/rating.html) as `Rating: Yes`, `Rating: Partly` or `Rating: No`,
+ * a click on its AYON Feedback link as `AYON Feedback`, and the not-found page
+ * (404.html) as `404`. Plausible records the page path of every event, so the
+ * goals break down by page. The answer is remembered per page in the browser
+ * under the same key as AYON Docs (`docs-rating:<path>`), so a visitor rates a
+ * page once. Plausible ignores localhost, so nothing is sent from a local server.
+ */
+(function () {
+    function track(event) {
+        window.plausible =
+            window.plausible ||
+            function () {
+                (window.plausible.q = window.plausible.q || []).push(arguments);
+            };
+        window.plausible(event);
+    }
+
+    if (document.querySelector("[data-ayon-404]")) track("404");
+
+    const rating = document.querySelector(".ayon-rating");
+    if (!rating) return;
+    const key = `docs-rating:${window.location.pathname}`;
+    const ask = rating.querySelector(".ayon-rating__ask");
+    const thanks = rating.querySelector(".ayon-rating__thanks");
+    const chosen = rating.querySelector(".ayon-rating__chosen");
+
+    function show(value) {
+        const button = rating.querySelector(`[data-rating="${value}"]`);
+        if (!button) return;
+        chosen.textContent = button.dataset.icon;
+        chosen.className = `material-symbols-outlined ayon-rating__chosen ayon-rating__chosen--${button.dataset.tone}`;
+        ask.hidden = true;
+        thanks.hidden = false;
+    }
+
+    let saved = null;
+    try {
+        saved = window.localStorage.getItem(key);
+    } catch (e) {
+        // storage blocked: ask again
+    }
+    if (saved) show(saved);
+
+    rating.querySelectorAll("[data-rating]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const value = button.dataset.rating;
+            show(value);
+            track(`Rating: ${value}`);
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) {
+                // storage blocked: the rating is still sent
+            }
+        });
+    });
+    const feedback = rating.querySelector(".ayon-rating__more a");
+    if (feedback) feedback.addEventListener("click", () => track("AYON Feedback"));
+})();
