@@ -2,7 +2,7 @@
   Material for MkDocs 9.x partials/header.html with these changes, for AYON Docs'
   layout:
     - the logo leads to AYON Docs (`extra.homepage`) and says so on hover;
-    - an arrow before the site name leads back to the Addons API section of
+    - an arrow before the site name leads back to the Addons tab of the API in
       AYON Docs (`extra.addons_api`), the list of every addon's API site;
     - the site name is an active tab, like the section tabs of AYON Docs, and
       no longer turns into the page title on scroll; the version selector
@@ -27,8 +27,8 @@
       {% set icon = config.theme.icon.menu or "material/menu" %}
       {% include ".icons/" ~ icon ~ ".svg" %}
     </label>
-    {#- back to the Addons API section of AYON Docs, the list of every addon's API site -#}
-    {% set addons_api = config.extra.addons_api | d(config.extra.homepage ~ "docs/developer/#addons-api", true) %}
+    {#- back to the Addons tab of the API in AYON Docs, the list of every addon's API site -#}
+    {% set addons_api = config.extra.addons_api | d(config.extra.homepage ~ "api/addons", true) %}
     <a class="ayon-back" href="{{ addons_api }}" title="All addon APIs" aria-label="All addon APIs">
       <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
     </a>

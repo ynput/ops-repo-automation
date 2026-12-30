@@ -183,4 +183,30 @@
     });
     const feedback = rating.querySelector(".ayon-rating__more a");
     if (feedback) feedback.addEventListener("click", () => track("AYON Feedback"));
+
+    // The bar above the title (partials/addon-docs.html): the addon's other docs, from the
+    // file AYON Docs publishes. Without an entry for this site, or without the file, it stays hidden.
+    const bar = document.querySelector(".ayon-docs");
+    if (bar && location.protocol !== "file:") {
+        fetch(bar.dataset.src)
+            .then((response) => (response.ok ? response.json() : {}))
+            .then((sites) => {
+                const site = Object.hasOwn(sites, bar.dataset.site) ? sites[bar.dataset.site] : null;
+                if (!site) return;
+                const api = bar.querySelector(".ayon-docs__item--current");
+                site.docs.forEach(({ label, icon, url }) => {
+                    const link = document.createElement("a");
+                    link.className = "ayon-docs__item";
+                    link.href = url;
+                    const symbol = document.createElement("span");
+                    symbol.className = "material-symbols-outlined";
+                    symbol.setAttribute("aria-hidden", "true");
+                    symbol.textContent = icon;
+                    link.append(symbol, label);
+                    bar.insertBefore(link, api);
+                });
+                bar.hidden = false;
+            })
+            .catch(() => {});
+    }
 })();

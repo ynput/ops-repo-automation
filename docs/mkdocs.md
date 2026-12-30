@@ -16,6 +16,16 @@ The workflows check `mkdocs/` out to `.docs-setup/` inside the repository being
 built, install `.docs-setup/mkdocs/requirements.txt` on a pinned Python version
 and then run `mike deploy`.
 
+## The docs of an addon
+
+Above the title, a bar switches between the docs of an addon: its guides and its
+reference in AYON Docs, and these API docs. The links come from
+`https://docs.ayon.dev/addon-docs.json`, which AYON Docs publishes
+(`website/scripts/build_addon_guides.py` in ynput/ayon-documentation), so a repository
+sets nothing and a new guide shows up without a new release. A site is found by its
+`site_name`, which has to be the name of the repository. The bar stays hidden when the
+site isn't an addon's or the file can't be read.
+
 ## Repository setup
 
 A repository keeps only its own `mkdocs.yml` and its `docs/` folder with the
