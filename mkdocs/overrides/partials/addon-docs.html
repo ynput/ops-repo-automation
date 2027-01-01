@@ -1,0 +1,16 @@
+{#-
+  The bar above the title that switches between the docs of an addon, as on AYON
+  Docs (ayon-documentation, src/components/AddonDocs): its guides, its reference
+  and these API docs. The repository is in the header. js/ayon-theme.js fills it from the file AYON
+  Docs publishes (`extra.addon_docs`), looked up by the site name, so a new guide
+  shows up without building this site again. It stays hidden when the site isn't an
+  addon's or the file can't be read.
+-#}
+{% if config.extra.addon_docs %}
+  <nav class="ayon-docs" aria-label="Docs of this addon" data-src="{{ config.extra.addon_docs }}" data-site="{{ config.site_name | e }}" hidden>
+    <a class="ayon-docs__item ayon-docs__item--current" href="{{ nav.homepage.url | url }}" aria-current="true">
+      <span class="material-symbols-outlined" aria-hidden="true">api</span>
+      API docs
+    </a>
+  </nav>
+{% endif %}

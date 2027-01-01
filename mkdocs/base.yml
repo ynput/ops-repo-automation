@@ -69,7 +69,10 @@ extra:
   # The AYON docs logo in the header leads to AYON Docs
   homepage: https://docs.ayon.dev/
   # The arrow before the site name leads back to the list of every addon's API site
-  addons_api: https://docs.ayon.dev/docs/developer/#addons-api
+  addons_api: https://docs.ayon.dev/api/addons
+  # The other docs of each addon, published by AYON Docs on the same domain: the bar above the
+  # title (partials/addon-docs.html). A site is found by its site_name, so a repository sets nothing
+  addon_docs: /addon-docs.json
   version:
     provider: mike
   # Plausible site the page ratings and the 404 page are sent to (main.html);
@@ -94,7 +97,8 @@ plugins:
   - offline
   - mkdocs-autoapi:
       autoapi_dir: ./
-      autoapi_add_nav_entry: Reference
+      # not "Reference": that is the addon's reference in AYON Docs (partials/addon-docs.html)
+      autoapi_add_nav_entry: Code reference
       autoapi_ignore:
         - .*
         - docs/**/*
